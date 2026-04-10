@@ -1,8 +1,11 @@
 import axios from "axios";
 
+const apiUrl = process.env.REACT_APP_API_URL;
+
 // Create an instance
 const api = axios.create({
-  baseURL: "http://localhost:8080", // replace with your API URL
+  baseURL: apiUrl,
+  // "http://localhost:8080", // replace with your API URL
   timeout: 10000,
 });
 

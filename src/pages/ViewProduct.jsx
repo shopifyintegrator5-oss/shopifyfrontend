@@ -23,79 +23,127 @@ function ViewProduct() {
   }, [id]);
 
   if (loading) {
-    return <p className="text-center mt-5">Loading product...</p>;
+    return (
+      <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
+        <h5 className="text-secondary">Loading product details...</h5>
+      </div>
+    );
   }
 
   if (!product) {
-    return <p className="text-center mt-5">Product not found</p>;
+    return (
+      <div className="container mt-5 text-center">
+        <h5 className="text-danger">Product not found</h5>
+        <Link to="/products" className="btn btn-outline-secondary mt-3">
+          Back to Products
+        </Link>
+      </div>
+    );
   }
 
   return (
     <>
-      <header className="bg-info text-white py-4 text-center">
-        <h1 className="fw-bold">View Product</h1>
+      {/* Header */}
+      <header
+        className="text-white py-4 text-center"
+        style={{
+          background: "linear-gradient(135deg, #198754, #0d6efd)",
+        }}
+      >
+        <div className="container">
+          <h1 className="fw-bold">Product Details</h1>
+          <p className="lead opacity-75">
+            Detailed view of Shopify product #{product.id}
+          </p>
+        </div>
       </header>
 
-      <div className="container mt-5">
-        <div className="card shadow">
-          <div className="card-body">
-            <table className="table table-bordered">
-              <tbody>
-                <tr>
-                  <th>ID</th>
-                  <td>{product.id}</td>
-                </tr>
-                <tr>
-                  <th>Shopify Product ID</th>
-                  <td>{product.productId}</td>
-                </tr>
-                <tr>
-                  <th>Name</th>
-                  <td>{product.name}</td>
-                </tr>
-                <tr>
-                  <th>Vendor</th>
-                  <td>{product.vendor}</td>
-                </tr>
-                <tr>
-                  <th>Tags</th>
-                  <td>{product.tags}</td>
-                </tr>
-                <tr>
-                  <th>Status</th>
-                  <td>
-                    <span
-                      className={`badge ${
-                        product.status === "Active"
-                          ? "bg-success"
-                          : "bg-secondary"
-                      }`}
-                    >
-                      {product.status}
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <th>Mapped NetSuite Product</th>
-                  <td>{product.netsuiteProductId || "Not mapped"}</td>
-                </tr>
-              </tbody>
-            </table>
+      {/* Content */}
+      <section className="container my-5">
+        <div className="card border-0 shadow-lg rounded-4">
+          <div className="card-body p-5">
 
-            <div className="text-end">
-              <Link
-                to={`/products/edit/${product.id}`}
-                className="btn btn-warning me-2"
-              >
-                Edit
-              </Link>
-              <Link to="/products" className="btn btn-secondary">
-                Back
-              </Link>
+            <div className="row mb-4">
+              <div className="col-md-6">
+                <h6 className="text-muted">Shopify Product ID</h6>
+                <p className="fw-semibold fs-5">{product.productId}</p>
+              </div>
+
+              <div className="col-md-6">
+                <h6 className="text-muted">Name</h6>
+                <p className="fw-semibold fs-5">{product.name}</p>
+              </div>
             </div>
+
+            <div className="row mb-4">
+              <div className="col-md-6">
+                <h6 className="text-muted">Vendor</h6>
+                <p className="fw-semibold">{product.vendor}</p>
+              </div>
+
+              <div className="col-md-6">
+                <h6 className="text-muted">Tags</h6>
+                <p>{product.tags || "—"}</p>
+              </div>
+            </div>
+
+            <div className="row mb-4">
+              <div className="col-md-6">
+                <h6 className="text-muted">Status</h6>
+                <span
+                  className={`badge px-3 py-2 ${
+                    product.status === "Active"
+                      ? "bg-success"
+                      : "bg-secondary"
+                  }`}
+                >
+                  {product.status}
+                </span>
+              </div>
+
+              <div className="col-md-6">
+                <h6 className="text-muted">Mapped NetSuite Product</h6>
+                <p className="fw-semibold">
+                  {product.netsuiteProductId
+                    ? product.netsuiteProductId
+                    : "Not mapped"}
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="card-footer bg-white border-0 p-4 text-end">
+            <Link
+              to={`/products/edit/${product.id}`}
+              className="btn btn-outline-warning me-2"
+            >
+              Edit Product
+            </Link>
+
+            <Link
+              to="/products"
+              className="btn btn-outline-secondary"
+            >
+              Back to Products
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Custom Styles */}
+      <style>
+        {`
+          .card {
+            border-radius: 20px;
+          }
+
+          .btn:hover {
+            transform: translateY(-1px);
+            transition: 0.2s ease;
+          }
+        `}
+      </style>
     </>
   );
 }

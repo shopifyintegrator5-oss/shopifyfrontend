@@ -1,119 +1,180 @@
-import api from "../api"; 
+import api from "../api";
 import { Link } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 
 function ChannelList() {
   const [channels, setChannels] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const fetchChannels = async () => {
-      try {
-        const response = await api.get("/channels");
-        setChannels(response.data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+    setLoading(true);
+    try {
+      const response = await api.get("/channels");
+      setChannels(response.data || []);
+    } catch (err) {
+      console.error("Error fetching channels:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchChannels();
   }, []);
 
-    const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this record?")) {
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this channel?"))
       return;
-    }
 
     try {
       await api.delete(`/channels/${id}`);
-      alert("Deleted successfully");
-
-      // Refresh list
       fetchChannels();
-
-      // OR Optimistic update (faster UX)
-      // setMappings(prev => prev.filter(item => item.id !== id));
-
     } catch (err) {
-      console.error(err);
-      alert("Failed to delete record");
+      console.error("Delete failed:", err);
+      alert("Failed to delete channel.");
     }
   };
 
-
   if (loading) {
-    return <p className="text-center mt-5">Loading channels...</p>;
+    return (
+      <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
+        <h5 className="text-secondary">Loading channels...</h5>
+      </div>
+    );
   }
 
   return (
     <>
-      {/* Header */}
-      <header className="bg-primary text-white py-4 text-center">
+      {/* Enterprise Gradient Header */}
+      <header
+        className="text-white py-4 text-center"
+        style={{
+          background: "linear-gradient(135deg, #0d6efd, #6610f2)",
+        }}
+      >
         <div className="container">
-          <h1 className="fw-bold">Channels</h1>
-          <p className="lead">Manage and configure all your connected channels.</p>
+          <h1 className="fw-bold">Channel Management</h1>
+          <p className="lead opacity-75">
+            Configure and manage all connected integration channels
+          </p>
         </div>
       </header>
 
       {/* Table Section */}
-      <section className="container mt-5">
-        <div className="d-flex justify-content-end mb-3">
-          <Link to="create" className="btn btn-success">
-            + Add Channel
-          </Link>
-        </div>
+      <section className="container my-5">
+        <div className="card border-0 shadow-lg rounded-4">
+          <div className="card-body p-4">
 
-        <div className="table-responsive">
-          <table className="table table-striped table-bordered align-middle shadow-sm">
-            <thead className="table-dark">
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th className="d-none d-md-table-cell">Email</th>
-                <th className="d-none d-md-table-cell">Phone</th>
-                <th>User Name</th>
-                <th>Sync Orders</th>
-                <th className="d-none d-lg-table-cell">Sync Inventory</th>
-                <th className="d-none d-lg-table-cell">Sync Products</th>
-                <th className="d-none d-xl-table-cell">Realm</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {channels.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.id}</td>
-                  <td>{c.name}</td>
-                  <td className="d-none d-md-table-cell">{c.email}</td>
-                  <td className="d-none d-md-table-cell">{c.phoneNumber}</td>
-                  <td>{c.userName}</td>
-                  <td>
-                    <span className={`badge ${c.syncOrders ? "bg-success" : "bg-secondary"}`}>
-                      {c.syncOrders ? "ON" : "OFF"}
-                    </span>
-                  </td>
-                  <td className="d-none d-lg-table-cell">
-                    <span className={`badge ${c.syncInventory ? "bg-success" : "bg-secondary"}`}>
-                      {c.syncInventory ? "ON" : "OFF"}
-                    </span>
-                  </td>
-                  <td className="d-none d-lg-table-cell">
-                    <span className={`badge ${c.syncProducts ? "bg-success" : "bg-secondary"}`}>
-                      {c.syncProducts ? "ON" : "OFF"}
-                    </span>
-                  </td>
-                  <td className="d-none d-xl-table-cell">{c.realm}</td>
-                  <td className="d-flex flex-wrap gap-1">
-                    <Link to={`/channels/${c.id}`} className="btn btn-info btn-sm">View</Link>
-                    <Link to={`edit/${c.id}`} className="btn btn-warning btn-sm">Edit</Link>
-                    <button className="btn btn-danger btn-sm" onClick={() => handleDelete(c.id)} >Delete</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            {/* Top Bar */}
+            <div className="d-flex justify-content-between align-items-center mb-4">
+              <h4 className="fw-bold mb-0">Connected Channels</h4>
+              <Link to="create" className="btn btn-primary px-4">
+                + Add Channel
+              </Link>
+            </div>
+
+            <div className="table-responsive">
+              <table className="table table-hover align-middle">
+                <thead className="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>User Name</th>
+                    <th>Orders</th>
+                    <th>Inventory</th>
+                    <th>Products</th>
+                    <th>Realm</th>
+                    <th className="text-center">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {channels.length === 0 ? (
+                    <tr>
+                      <td colSpan="9" className="text-center text-muted py-4">
+                        No channels found
+                      </td>
+                    </tr>
+                  ) : (
+                    channels.map((c) => (
+                      <tr key={c.id}>
+                        <td className="fw-semibold">{c.id}</td>
+                        <td>{c.name}</td>
+                        <td>{c.email}</td>
+                        <td>{c.userName}</td>
+
+                        <td>
+                          <span className={`badge ${c.syncOrders ? "bg-success" : "bg-secondary"}`}>
+                            {c.syncOrders ? "ON" : "OFF"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span className={`badge ${c.syncInventory ? "bg-success" : "bg-secondary"}`}>
+                            {c.syncInventory ? "ON" : "OFF"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span className={`badge ${c.syncProducts ? "bg-success" : "bg-secondary"}`}>
+                            {c.syncProducts ? "ON" : "OFF"}
+                          </span>
+                        </td>
+
+                        <td>{c.realm}</td>
+
+                        <td className="text-center">
+                          <Link
+                            to={`/channels/${c.id}`}
+                            className="btn btn-outline-info btn-sm me-2"
+                          >
+                            View
+                          </Link>
+
+                          <Link
+                            to={`/integrations/edit/${c.id}`}
+                            className="btn btn-outline-warning btn-sm me-2"
+                          >
+                            Edit
+                          </Link>
+
+                          <button
+                            className="btn btn-outline-danger btn-sm"
+                            onClick={() => handleDelete(c.id)}
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
         </div>
       </section>
+
+      {/* Enterprise Styling */}
+      <style>
+        {`
+          .card {
+            border-radius: 20px;
+          }
+
+          .table-hover tbody tr:hover {
+            background-color: #f4f6f9;
+            transition: 0.2s ease-in-out;
+          }
+
+          .btn:hover {
+            transform: translateY(-1px);
+            transition: 0.2s ease;
+          }
+        `}
+      </style>
     </>
   );
 }

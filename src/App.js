@@ -15,6 +15,7 @@ import ViewLog from "./pages/ViewLog.jsx";
 import FieldMappingPage from "./pages/FieldMappingPage.jsx";
 import CreateFieldMapping from "./pages/CreateFieldMapping.jsx";
 import ViewProduct from "./pages/ViewProduct.jsx";
+import EditProduct from "./pages/ProductEdit.jsx";
 
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/orders/view/:id" element={<ProtectedRoute> <ViewOrder /> </ProtectedRoute>} />
         <Route path="/products" element={<ProtectedRoute> <Products /> </ProtectedRoute>} />
         <Route path="/products/view/:id" element={<ProtectedRoute> <ViewProduct /> </ProtectedRoute>} />
+        <Route path="/products/edit/:id" element={<ProtectedRoute> <EditProduct /> </ProtectedRoute>} />
 
         <Route path="integrations/create" element={<ProtectedRoute> <ChannelConfig /> </ProtectedRoute>} />
         <Route path="integration/:id" element={<ProtectedRoute> <ViewChannel /> </ProtectedRoute>} />
